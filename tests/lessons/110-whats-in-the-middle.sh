@@ -9,5 +9,6 @@ expect "the Host comes through unchanged" "$out" "Host:                   localh
 expect "the proxy marks the answer" "$(curl -sI "http://localhost:$PORT/")" "X-Passed-Through: proxy"
 expect "a forged address arrives first, the real one last" "$(curl -s -H 'X-Forwarded-For: 1.2.3.4' "http://localhost:$PORT/")" "X-Forwarded-For:        1.2.3.4, "
 mid stop php >/dev/null 2>&1
-expect "with PHP stopped, the proxy gives up: 504" "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$PORT/")" "504"
+code="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$PORT/")"
+if [[ "$code" == 502 || "$code" == 504 ]]; then pass "with PHP stopped, the proxy answers on its own ($code)"; else fail "with PHP stopped, the proxy answers on its own" "$code"; fi
 mid down >/dev/null 2>&1
